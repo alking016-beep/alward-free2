@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#145f9e"><title>الورود المجاني</title>
+<style>
+:root{--blue:#145f9e;--pale:#eaf3fb;--line:#d6e0e9}
+*{box-sizing:border-box}body{margin:0;background:#edf1f5;color:#202b36;font-family:Tahoma,Arial,sans-serif}
+header{background:var(--blue);color:#fff;padding:12px 15px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:20px;margin:0}header small{font-size:11px;opacity:.9}
+.app{max-width:1100px;margin:auto;padding:10px}
+.topline{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:8px 0}
+input,select,button,.filelabel{font:inherit;border:1px solid var(--line);border-radius:8px;background:#fff;padding:9px;color:#243444}
+button,.filelabel{cursor:pointer}button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+button.danger{color:#a32c2c}.toolbar{background:#fff;border:1px solid var(--line);border-radius:11px;padding:8px;display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.toolbar button{padding:8px 10px}.toolbar select{max-width:140px}
+#docname{flex:1;min-width:170px}.layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:10px;margin-top:10px}
+aside,.workspace{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px}
+aside h3{font-size:15px;margin:4px 0 10px}.docitem{display:flex;gap:5px;align-items:center;margin:5px 0}.docitem button{flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pages{padding:8px 0;display:flex;flex-direction:column;align-items:center;gap:14px;overflow:auto}
+.page{background:#fff;width:min(100%,794px);min-height:1050px;padding:60px 55px;border:1px solid #d5dce3;box-shadow:0 2px 9px #22334414;outline:none;line-height:1.9;overflow-wrap:anywhere}
+.page:focus{border-color:#7daed5}.page img{max-width:100%;height:auto}.page table{border-collapse:collapse;width:100%;margin:12px 0}.page td,.page th{border:1px solid #777;padding:7px}
+.note,.status{font-size:12px;line-height:1.7;color:#596979;margin:8px 2px}.note{background:#f5f9fc;border-radius:8px;padding:9px}
+.hidden{display:none}footer{text-align:center;color:#728091;font-size:11px;padding:15px}
+@media(max-width:720px){.layout{grid-template-columns:1fr}aside{order:2}.page{min-height:850px;padding:32px 22px}.toolbar{position:static}}
+@media print{body{background:#fff}header,.topline,.toolbar,aside,.status,.note,footer{display:none!important}.app,.layout,.workspace,#pages{display:block;padding:0;margin:0;border:0}.page{width:100%;min-height:0;height:auto;box-shadow:none;border:0;padding:18mm 16mm;margin:0;page-break-after:always;break-after:page}.page:last-child{page-break-after:auto;break-after:auto}}
+</style><link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+<body>
+<header><div><h1>الورود المجاني</h1><small>محرر مستندات عربي — الإصدار الثالث</small></div><button id="installPwaButton" hidden onclick="installWardPwa()" style="background:white;color:#145f9e">تثبيت التطبيق</button><span>📄</span></header>
+<div class="app">
+ <div class="topline">
+  <input id="docname" value="مستندي الأول" aria-label="اسم المستند">
+  <select id="folderSelect" aria-label="المجلد"></select>
+  <button onclick="newDoc()">＋ مستند جديد</button><button onclick="newFolder()">＋ مجلد</button>
+  <button onclick="saveDoc()" class="primary">حفظ</button>
+ </div>
+ <section class="toolbar">
+  <label class="filelabel" for="openFile">فتح ملف</label><input id="openFile" class="hidden" type="file" accept=".docx,.html,.htm,.txt">
+  <button onclick="cmd('bold')"><b>عريض</b></button><button onclick="cmd('italic')"><i>مائل</i></button><button onclick="cmd('underline')"><u>تحته خط</u></button>
+  <select onchange="if(this.value)cmd('formatBlock',this.value);this.selectedIndex=0"><option value="">نمط النص</option><option value="P">فقرة</option><option value="H1">عنوان كبير</option><option value="H2">عنوان</option><option value="H3">عنوان فرعي</option></select>
+  <select onchange="if(this.value)cmd('fontSize',this.value);this.selectedIndex=0"><option value="">حجم الخط</option><option value="2">صغير</option><option value="3">عادي</option><option value="4">كبير</option><option value="5">أكبر</option><option value="6">كبير جداً</option></select>
+  <button onclick="cmd('justifyRight')">يمين</button><button onclick="cmd('justifyCenter')">توسيط</button><button onclick="cmd('justifyLeft')">يسار</button>
+  <button onclick="cmd('insertUnorderedList')">• قائمة</button><button onclick="cmd('insertOrderedList')">١. قائمة</button>
+  <button onclick="addTable()">جدول</button><label class="filelabel" for="imageFile">صورة</label><input id="imageFile" class="hidden" type="file" accept="image/*">
+  <button onclick="pasteClipboard()">لصق من الحافظة</button><button onclick="addPage()">＋ صفحة</button>
+  <button onclick="downloadHtml()">HTML</button><button onclick="exportDocx()">Word</button><button class="primary" onclick="window.print()">طباعة / PDF</button>
+ </section>
+ <div class="layout">
+  <aside><h3>مكتبتي</h3><div id="docList"></div><hr><button class="danger" onclick="deleteDoc()">حذف المستند الحالي</button>
+   <div class="note">تُحفظ المستندات والمجلدات محلياً في هذا المتصفح على هاتفك. لا تُرفع إلى خادم.</div>
+  </aside>
+  <section class="workspace">
+   <div id="pages">
+    <article class="page" contenteditable="true" spellcheck="true"><h2>مرحباً بك في الورود المجاني</h2><p>اكتب هنا. يمكنك إضافة صفحات، صور، جداول، وحفظ مستنداتك في مكتبتك.</p></article>
+   </div>
+   <div class="status" id="status">جاهز — الحفظ محلي على الجهاز.</div>
+   <div class="note">لنسخ صفحة من الإنترنت: ظلّل المحتوى في المتصفح، اختر «نسخ»، ثم عد إلى الورود والصق داخل الصفحة. زر «لصق من الحافظة» قد يتطلب إذناً واتصالاً آمناً؛ ويمكنك دائماً استخدام لصق الهاتف المعتاد.</div>
+  </section>
+ </div>
+</div>
+<footer>الورود المجاني — الإصدار التجريبي الثالث</footer>
+<script>
+const $=id=>document.getElementById(id), pagesBox=$('pages'), statusBox=$('status');
+let docs={},folders=['مستنداتي'],currentId=null,activePage=null,saveTimer=null;
+const uid=()=> 'd'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function say(s){statusBox.textContent=s}
+function pageEls(){return [...pagesBox.querySelectorAll('.page')]}
+function pageData(){return pageEls().map(p=>p.innerHTML)}
+function setPages(arr){pagesBox.innerHTML='';(arr&&arr.length?arr:['<p></p>']).forEach((html,i)=>{let p=document.createElement('article');p.className='page';p.contentEditable='true';p.spellcheck=true;p.innerHTML=html;p.addEventListener('focus',()=>activePage=p);p.addEventListener('input',scheduleSave);pagesBox.appendChild(p)});activePage=pageEls()[0]}
+function initPageEvents(){pageEls().forEach(p=>{p.addEventListener('focus',()=>activePage=p);p.addEventListener('input',scheduleSave)})}
+function cmd(c,v=null){(activePage||pageEls()[0]).focus();document.execCommand(c,false,v);scheduleSave()}
+function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(saveDoc,650)}
+function refreshFolders(){let sel=$('folderSelect'),v=sel.value;sel.innerHTML='';folders.forEach(f=>{let o=document.createElement('option');o.value=f;o.textContent=f;sel.appendChild(o)});sel.value=folders.includes(v)?v:folders[0]}
+function refreshList(){let box=$('docList');box.innerHTML='';Object.values(docs).sort((a,b)=>b.updated-a.updated).forEach(d=>{let wrap=document.createElement('div');wrap.className='docitem';let b=document.createElement('button');b.textContent=(d.id===currentId?'✏️ ':'📄 ')+d.name;b.onclick=()=>openDoc(d.id);wrap.appendChild(b);box.appendChild(wrap)})}
+function saveDoc(){if(!currentId)currentId=uid();let name=$('docname').value.trim()||'مستند بلا اسم';docs[currentId]={id:currentId,name,folder:$('folderSelect').value||folders[0],pages:pageData(),updated:Date.now()};try{localStorage.setItem('ward3-library',JSON.stringify(docs));localStorage.setItem('ward3-folders',JSON.stringify(folders));refreshList();say('تم حفظ «'+name+'» في مكتبتك على هذا الجهاز.')}catch(e){say('مساحة التخزين ممتلئة غالباً. نزّل نسخة HTML أو احذف صوراً كبيرة.')}}
+function openDoc(id){let d=docs[id];if(!d)return;currentId=id;$('docname').value=d.name;refreshFolders();$('folderSelect').value=d.folder||folders[0];setPages(d.pages);initPageEvents();refreshList();say('تم فتح المستند: '+d.name)}
+function newDoc(){saveDoc();currentId=uid();$('docname').value='مستند جديد';refreshFolders();setPages(['<h2>مستند جديد</h2><p></p>']);initPageEvents();refreshList();say('مستند جديد — ابدأ الكتابة ثم احفظ.')}
+function newFolder(){let n=prompt('اسم المجلد الجديد؟');if(!n)return;n=n.trim();if(!n)return;if(folders.includes(n)){say('هذا المجلد موجود بالفعل.');return}folders.push(n);refreshFolders();$('folderSelect').value=n;saveDoc()}
+function deleteDoc(){if(!currentId||!docs[currentId])return;if(!confirm('هل تريد حذف المستند الحالي نهائياً من مكتبة هذا المتصفح؟'))return;delete docs[currentId];currentId=null;localStorage.setItem('ward3-library',JSON.stringify(docs));let first=Object.keys(docs)[0];if(first)openDoc(first);else{newDoc()}refreshList()}
+function addPage(){let p=document.createElement('article');p.className='page';p.contentEditable='true';p.spellcheck=true;p.innerHTML='<p></p>';p.addEventListener('focus',()=>activePage=p);p.addEventListener('input',scheduleSave);pagesBox.appendChild(p);p.focus();activePage=p;scheduleSave();say('أُضيفت صفحة جديدة.')}
+function addTable(){let r=prompt('عدد الصفوف؟','3');if(!r)return;let c=prompt('عدد الأعمدة؟','3');if(!c)return;r=Math.min(15,Math.max(1,parseInt(r)||1));c=Math.min(10,Math.max(1,parseInt(c)||1));let t=document.createElement('table');for(let i=0;i<r;i++){let tr=t.insertRow();for(let j=0;j<c;j++)tr.insertCell().innerHTML='&nbsp;'}insertNode(t);scheduleSave()}
+function insertNode(n){let p=activePage||pageEls()[0];p.focus();let s=getSelection();if(s&&s.rangeCount){let rg=s.getRangeAt(0);if(p.contains(rg.commonAncestorContainer)){rg.deleteContents();rg.insertNode(n);rg.setStartAfter(n);rg.collapse(true);s.removeAllRanges();s.addRange(rg)}else p.appendChild(n)}else p.appendChild(n)}
+$('imageFile').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{let im=document.createElement('img');im.src=rd.result;im.alt='صورة مضافة';insertNode(im);scheduleSave()};rd.readAsDataURL(f);e.target.value=''});
+async function pasteClipboard(){try{if(!navigator.clipboard||!navigator.clipboard.read){say('استخدم لصق الهاتف المعتاد: اضغط مطولاً داخل الصفحة ثم اختر لصق.');return}let items=await navigator.clipboard.read();let p=activePage||pageEls()[0];p.focus();for(const item of items){for(const type of item.types){if(type==='text/html'){let blob=await item.getType(type),txt=await blob.text(),doc=new DOMParser().parseFromString(txt,'text/html');insertNode(document.createRange().createContextualFragment(doc.body.innerHTML));scheduleSave();say('تم لصق محتوى HTML من الحافظة.');return}else if(type==='text/plain'){let blob=await item.getType(type),txt=await blob.text();insertNode(document.createTextNode(txt));scheduleSave();say('تم لصق النص من الحافظة.');return}}}say('لم أجد نصاً أو HTML في الحافظة.')}catch(e){say('لم يسمح المتصفح بالوصول للحافظة. استخدم لصق الهاتف المعتاد داخل الصفحة.')}}
+function safeName(){return($('docname').value||'مستندي').replace(/[\\/:*?"<>|]/g,'_')}
+function fullHtml(){return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+safeName()+'</title><style>body{font-family:Tahoma,Arial;line-height:1.9;direction:rtl}.sheet{max-width:794px;min-height:1000px;margin:20px auto;padding:50px;page-break-after:always}table{border-collapse:collapse;width:100%}td,th{border:1px solid #777;padding:7px}img{max-width:100%}</style><link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+</head><body>'+pageData().map(x=>'<section class="sheet">'+x+'</section>').join('')+'
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+let installPromptEvent = null;
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  installPromptEvent = event;
+  const b = document.getElementById('installPwaButton');
+  if (b) b.hidden = false;
+});
+async function installWardPwa() {
+  if (!installPromptEvent) {
+    alert('إذا لم يظهر خيار التثبيت، افتح قائمة المتصفح ثم اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».');
+    return;
+  }
+  installPromptEvent.prompt();
+  await installPromptEvent.userChoice;
+  installPromptEvent = null;
+  const b = document.getElementById('installPwaButton');
+  if (b) b.hidden = true;
+}
+</script>
+
+</body></html>'}
+function blobDownload(data,type,name){let b=new Blob([data],{type}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+function downloadHtml(){blobDownload(fullHtml(),'text/html;charset=utf-8',safeName()+'.html')}
+async function loadScript(url){return new Promise((res,rej)=>{let s=document.createElement('script');s.src=url;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+$('openFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;let ext=f.name.toLowerCase().split('.').pop();try{if(ext==='docx'){say('جارٍ تحميل قارئ Word…');await loadScript('https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js');let result=await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()});setPages([result.value||'<p></p>']);$('docname').value=f.name.replace(/\\.docx$/i,'');say('تم استيراد النص والتنسيق الأساسي من Word. افحص المستند قبل اعتماده.')}else if(ext==='html'||ext==='htm'){let doc=new DOMParser().parseFromString(await f.text(),'text/html');setPages([doc.body.innerHTML]);$('docname').value=f.name.replace(/\\.html?$/i,'');say('تم فتح ملف HTML.')}else if(ext==='txt'){let t=await f.text();setPages(['<p>'+t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/\\r?\\n/g,'<br>')+'</p>']);$('docname').value=f.name.replace(/\\.txt$/i,'');say('تم فتح الملف النصي.')}initPageEvents();currentId=uid();scheduleSave()}catch(err){say('تعذر فتح الملف. تحقق من الاتصال عند فتح DOCX.')}e.target.value=''});
+async function exportDocx(){try{say('جارٍ تجهيز ملف Word…');await loadScript('https://unpkg.com/html-docx-js@0.3.1/dist/html-docx.js');let blob=htmlDocx.asBlob(fullHtml());let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=safeName()+'.docx';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);say('تم تجهيز ملف Word. راجع التنسيق بعد فتحه في Word.')}catch(e){say('تعذر إنشاء DOCX. تحقق من الإنترنت أو نزّل HTML مؤقتاً.')}}
+$('docname').addEventListener('input',scheduleSave);$('folderSelect').addEventListener('change',scheduleSave);
+try{let d=JSON.parse(localStorage.getItem('ward3-library')||'{}');if(d&&typeof d==='object')docs=d;let f=JSON.parse(localStorage.getItem('ward3-folders')||'null');if(Array.isArray(f)&&f.length)folders=f}catch(e){}
+refreshFolders();let first=Object.keys(docs).sort((a,b)=>docs[b].updated-docs[a].updated)[0];if(first)openDoc(first);else{currentId=uid();setPages(['<h2>مرحباً بك في الورود المجاني</h2><p>هذه مكتبتك الجديدة. أنشئ مستندات ومجلدات، وأضف صفحات حسب حاجتك.</p>']);initPageEvents();saveDoc()}
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+let installPromptEvent = null;
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  installPromptEvent = event;
+  const b = document.getElementById('installPwaButton');
+  if (b) b.hidden = false;
+});
+async function installWardPwa() {
+  if (!installPromptEvent) {
+    alert('إذا لم يظهر خيار التثبيت، افتح قائمة المتصفح ثم اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».');
+    return;
+  }
+  installPromptEvent.prompt();
+  await installPromptEvent.userChoice;
+  installPromptEvent = null;
+  const b = document.getElementById('installPwaButton');
+  if (b) b.hidden = true;
+}
+</script>
+
+</body></html>
